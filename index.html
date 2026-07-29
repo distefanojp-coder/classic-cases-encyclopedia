@@ -59,13 +59,18 @@ h1{font-family:var(--font-display);font-weight:400;font-size:clamp(28px,5vw,40px
 
 .empty-state{text-align:center;padding:60px 20px;color:var(--text-dim-warm);font-family:var(--font-mono);font-size:13px;}
 
-/* reader */
-.backdrop{position:fixed;inset:0;background:rgba(20,24,29,.6);opacity:0;pointer-events:none;transition:opacity .2s;z-index:90;}
+/* reader — centered windowed modal */
+.backdrop{position:fixed;inset:0;background:rgba(20,24,29,.72);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:90;}
 .backdrop.on{opacity:1;pointer-events:auto;}
-.reader{position:fixed;top:0;right:0;height:100%;width:min(560px,94vw);background:var(--s0);border-left:1px solid var(--line2);box-shadow:-4px 0 0 rgba(0,0,0,0.3);z-index:100;
-  transform:translateX(100%);transition:transform .28s ease;overflow-y:auto;padding:22px 24px 70px;}
-.reader.on{transform:translateX(0);}
-.reader-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.reader{position:fixed;top:50%;left:50%;width:min(880px,92vw);height:min(86vh,880px);background:var(--s0);border:1px solid var(--line2);
+  border-radius:2px;box-shadow:6px 6px 0 rgba(0,0,0,0.4);z-index:100;
+  transform:translate(-50%,-50%) scale(0.96);opacity:0;transition:transform .22s ease, opacity .22s ease;
+  pointer-events:none;overflow-y:auto;padding:28px 34px 60px;}
+.reader.on{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto;}
+@media (max-width:720px){
+  .reader{width:96vw;height:92vh;padding:20px 18px 50px;}
+}
+.reader-top{display:flex;justify-content:flex-end;align-items:center;margin-bottom:18px;position:sticky;top:-28px;padding-top:12px;background:var(--s0);z-index:5;}
 .close-btn{background:var(--s1);border:1px solid var(--line);color:var(--text-dim-warm);font-family:var(--font-mono);font-size:12px;padding:11px 16px;border-radius:2px;cursor:pointer;min-height:44px;}
 .close-btn:hover{color:var(--paper);border-color:var(--line2);}
 .r-type{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-bright);margin-bottom:8px;}
@@ -87,6 +92,23 @@ h1{font-family:var(--font-display);font-weight:400;font-size:clamp(28px,5vw,40px
 
 footer{border-top:1px solid var(--line);margin-top:44px;padding:22px 0 6px;font-family:var(--font-mono);font-size:10.5px;color:var(--text-dim-warm);line-height:1.7;}
 footer code{color:var(--copper);}
+
+/* glossary term tags + popup */
+.gterm{color:var(--teal-bright);border-bottom:1.5px dotted var(--teal-bright);cursor:pointer;font-weight:600;}
+.gterm:hover, .gterm.active{color:var(--copper);border-bottom-color:var(--copper);}
+.gpopup{
+  position:fixed; max-width:320px; background:var(--s1); border:1px solid var(--copper);
+  border-left:4px solid var(--copper); border-radius:2px; box-shadow:4px 4px 0 rgba(0,0,0,0.4);
+  padding:13px 15px; z-index:200; font-family:var(--font-mono); font-size:12px; color:var(--paper-dim);
+  line-height:1.55; display:none;
+}
+.gpopup.on{display:block;}
+.gpopup-title{font-family:var(--font-display);font-size:14px;color:var(--paper);margin-bottom:6px;}
+.gpopup-kind{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-bright);margin-bottom:6px;}
+.gpopup-appears{margin-top:8px;padding-top:7px;border-top:1px dashed var(--line);font-size:10.5px;color:var(--text-dim-warm);}
+.gpopup-appears b{color:var(--copper);}
+.gpopup-jump{display:inline-block;margin-top:8px;font-size:11px;color:var(--copper);cursor:pointer;font-weight:700;}
+.gpopup-jump:hover{color:var(--teal-bright);}
 </style>
 </head>
 <body>
@@ -94,7 +116,7 @@ footer code{color:var(--copper);}
 <header>
   <div class="eyebrow">SOFTL // UAP-NHI Division</div>
   <h1>Classic Cases Encyclopedia</h1>
-  <p class="thesis"><b>Purpose:</b> a standardized historical record of significant UAP cases. Every entry is scored on five axes (Witnesses, Geographic footprint, Duration, Institutional response, Physical Evidence) and is a research frame, not a conclusion. Tap any card to open the full write-up, falsifiability notes, and primary source targets.</p>
+  <p class="thesis"><b>Purpose:</b> a standardized historical record of significant UAP cases. Every entry is scored on five axes (Witnesses, Geographic footprint, Duration, Institutional response, Physical Evidence) and is a research frame, not a conclusion. Tap any card to open the full write-up. <b>Teal underlined terms</b> inside a write-up are cross-referenced — tap or hover for a quick primer on who/what they are and where else they show up.</p>
   <div class="controls">
     <input class="search-box" id="searchBox" type="text" placeholder="Search cases, leads, locations…">
   </div>
@@ -107,11 +129,12 @@ footer code{color:var(--copper);}
 </div>
 
 <footer class="wrap">
-  Source of record: individual SOFTL living documents (Classic Cases Encyclopedia v9, UAP/NHI Division threads). This app is a read/navigate layer and doesn't sync live — to add or edit content, update <code>CASES</code> in this file's script and the corresponding Drive document.
+  Source of record: individual SOFTL living documents (Classic Cases Encyclopedia v9, UAP/NHI Division threads). This app is a read/navigate layer and doesn't sync live — to add or edit content, update <code>CASES</code> and <code>GLOSSARY</code> in this file's script and the corresponding Drive document.
 </footer>
 
 <div class="backdrop" id="backdrop"></div>
 <div class="reader" id="reader"></div>
+<div class="gpopup" id="gpopup"></div>
 
 <script>
 const CASES = [
@@ -122,8 +145,8 @@ const CASES = [
   score:{W:5,G:4,D:4,I:5,E:2}, total:20,
   layman:"Hundreds of witnesses across two Michigan counties saw a UFO over multiple nights. Blue Book's 'swamp gas' explanation was so widely mocked it directly triggered a congressional investigation and the eventual shutdown of Blue Book itself.",
   body:[
-    "Multi-night wave of sightings across two Michigan counties involving hundreds of civilian witnesses, multiple law enforcement officers, college dormitory residents (87 witnesses at Hillsdale), and Frank Mannor with his son as primary ground-level witnesses at Dexter. Project Blue Book dispatched J. Allen Hynek, who issued the \"swamp gas\" explanation under apparent institutional pressure — a dismissal he later publicly repudiated.",
-    "The case directly precipitated congressional demands for an independent investigation, leading to the Condon Committee and ultimately the termination of Project Blue Book in 1969. Sheriff Harvey's \"I was told to say this\" quote is on record. Selfridge AFB radar corroboration is documented in an unpublished Marler primary source (Van Horn witness — two radar returns confirmed, never entered the public record)."
+    "Multi-night wave of sightings across two Michigan counties involving hundreds of civilian witnesses, multiple law enforcement officers, college dormitory residents (87 witnesses at Hillsdale), and Frank Mannor with his son as primary ground-level witnesses at Dexter. Project ##Blue Book## dispatched ##J. Allen Hynek##, who issued the \"swamp gas\" explanation under apparent institutional pressure — a dismissal he later publicly repudiated.",
+    "The case directly precipitated congressional demands for an independent investigation, leading to the ##Condon Committee## and ultimately the termination of Blue Book in 1969. Sheriff Harvey's \"I was told to say this\" quote is on record. Selfridge AFB radar corroboration is documented in an unpublished Marler primary source (Van Horn witness — two radar returns confirmed, never entered the public record)."
   ],
   sources:["Ann Arbor News, March 22, 1966 (Sheriff Harvey quote, R2→R1)","Bentley Historical Library, University of Michigan","Hynek congressional testimony post-Blue Book","Blue Book files — Michigan case folder","David Marler unpublished document (Van Horn/Selfridge AFB radar)"]
 },
@@ -134,7 +157,7 @@ const CASES = [
   score:{W:2,G:1,D:1,I:4,E:1}, total:9,
   layman:"United Airlines staff saw a disc hover at the gate, then punch a clean hole through the clouds as it left. Both the FAA and United denied it happened — until a FOIA request produced their own internal documents proving they knew.",
   body:[
-    "United Airlines employees — ramp workers, supervisors, and at least one pilot — observed a dark, disc-shaped object hovering silently below cloud cover at Gate C17 for approximately five minutes before it accelerated upward through the cloud deck, leaving a clean circular hole. FAA initially denied any reports; United Airlines denied any reports. Both denials were later contradicted when a FOIA request by the Chicago Tribune produced communications confirming FAA awareness and an internal United Airlines report.",
+    "United Airlines employees — ramp workers, supervisors, and at least one pilot — observed a dark, disc-shaped object hovering silently below cloud cover at Gate C17 for approximately five minutes before it accelerated upward through the cloud deck, leaving a clean circular hole. FAA initially denied any reports; United Airlines denied any reports. Both denials were later contradicted when a ##FOIA## request by the Chicago Tribune produced communications confirming FAA awareness and an internal United Airlines report.",
     "No radar return confirmed — but the absence is itself notable given the conditions. The event is modest in scale; the gap between stated and documented institutional response is not."
   ],
   sources:["FAA FOIA records (Chicago Tribune, January 2007)","Internal United Airlines incident report (via FOIA)","Named United employees on record with the Tribune"]
@@ -146,9 +169,9 @@ const CASES = [
   score:{W:3,G:4,D:3,I:4,E:3}, total:17,
   layman:"Two sheriff's deputies chased a metallic object 85 miles across two states, joined by other departments along the way. Blue Book dismissed it as Venus — a call even their own investigator was visibly uncomfortable making.",
   body:[
-    "Deputies Dale Spaur and Wilbur Neff responded to a reported abandoned vehicle on Route 224 at approximately 5:00 AM, encountered a bright, metallic, Saturn-shaped object hovering above power lines. The object paced their cruiser for 85 miles across Ohio and into Pennsylvania at speeds up to 103 mph before additional officers from multiple independent departments joined the pursuit. Blue Book's Quintanilla dismissed it as Venus — a documented bad-faith response. Congressional pressure from Portage County combined with Michigan to force the Condon Committee into existence.",
-    "Strongest behavioral-agency signature in the encyclopedia: the object paced vehicles, adjusted speed, and maintained distance — a movement pattern consistent with decision-making rather than fixed trajectory. Same signature as the WWII Foo Fighters, 22 years earlier.",
-    "The Close Encounters of the Third Kind police-chase scene was sourced directly from this event, and Hynek's book The UFO Experience — the primary documentation source — gave the film its title."
+    "Deputies Dale Spaur and Wilbur Neff responded to a reported abandoned vehicle on Route 224 at approximately 5:00 AM, encountered a bright, metallic, Saturn-shaped object hovering above power lines. The object paced their cruiser for 85 miles across Ohio and into Pennsylvania at speeds up to 103 mph before additional officers from multiple independent departments joined the pursuit. Blue Book's Quintanilla dismissed it as Venus — a documented bad-faith response. Congressional pressure from Portage County combined with Michigan to force the ##Condon Committee## into existence.",
+    "Strongest behavioral-agency signature in the encyclopedia: the object paced vehicles, adjusted speed, and maintained distance — a movement pattern consistent with decision-making rather than fixed trajectory. Same signature as the WWII ##Foo Fighters##, 22 years earlier.",
+    "The Close Encounters of the Third Kind police-chase scene was sourced directly from this event, and ##J. Allen Hynek##'s book The UFO Experience — the primary documentation source — gave the film its title."
   ],
   sources:["Ravenna Record-Courier, April 18, 1966","NICAP Weitzel investigative report","Taped Quintanilla/Spaur interview (Blue Book files)","1966 Congressional hearing record"]
 },
@@ -160,7 +183,7 @@ const CASES = [
   layman:"Three teachers and multiple responding police officers watched a massive disc hover over the school's athletic fields — and the streetlights failed while it was there, a physical effect independent of anyone's testimony.",
   body:[
     "Three night-school teachers at Beverly High School observed a massive, bright, disc-shaped craft hovering silently over the school. They contacted police; multiple arriving officers independently confirmed. The object hovered low over the athletic fields, caused local streetlights to fail, then accelerated away at extreme speed. Streetlight failure is the key physical effect — it elevates this above pure testimony into non-testimonial data-point territory.",
-    "Five days after Portage County; two weeks after Westall. EM/electrical interference is now flagged as a cross-case pattern variable — Beverly (streetlights fail), Heflin/Santa Ana (radio interference), Portage County (radio disruption during chase), Foo Fighters (radar failure)."
+    "Five days after Portage County; two weeks after ##Westall##. EM/electrical interference is now flagged as a cross-case pattern variable — Beverly (streetlights fail), ##Rex Heflin## (radio interference), Portage County (radio disruption during chase), ##Foo Fighters## (radar failure)."
   ],
   sources:["Beverly Times, April 22–23, 1966","Salem Evening News, April 22–23, 1966","Beverly Police Department logs, April 22, 1966 (FOIA candidate)"]
 },
@@ -171,7 +194,7 @@ const CASES = [
   score:{W:1,G:1,D:2,I:4,E:4}, total:12,
   layman:"An on-duty police officer watched a landed craft with two small figures beside it. Hynek called it one of the most credible cases he ever investigated, and Blue Book — almost uniquely — listed it as genuinely unexplained rather than dismissing it.",
   body:[
-    "Socorro Police Officer Lonnie Zamora, on duty, observed a landed egg-shaped metallic craft on legs with two small figures in white coveralls. The figures appeared startled. The craft roared, rose with a blue flame, hovered briefly, then departed silently. Zamora described a red insignia on the craft's side. Captain Richard Holder confirmed Zamora's reliability. Hynek investigated personally within days, confirmed physical traces on site, and called it one of the most credible cases he'd encountered. Blue Book listed it officially as \"unidentified\" — one of very few cases where no explanation was imposed.",
+    "Socorro Police Officer Lonnie Zamora, on duty, observed a landed egg-shaped metallic craft on legs with two small figures in white coveralls. The figures appeared startled. The craft roared, rose with a blue flame, hovered briefly, then departed silently. Zamora described a red insignia on the craft's side. Captain Richard Holder confirmed Zamora's reliability. ##J. Allen Hynek## investigated personally within days, confirmed physical traces on site, and called it one of the most credible cases he'd encountered. Blue Book listed it officially as \"unidentified\" — one of very few cases where no explanation was imposed.",
     "Explicit sourcing gap: community retelling has produced multiple conflicting versions of the insignia symbol. The Blue Book case file is the only clean primary source for what Zamora actually reported — do not carry any specific insignia description from secondary sources."
   ],
   sources:["Blue Book case file — Socorro, April 1964","Captain Richard Holder's corroborating statement","Physical trace measurement documentation (Blue Book file)","Hynek's investigation notes (Center for UFO Studies, Chicago)"]
@@ -185,7 +208,7 @@ const CASES = [
   body:[
     "Allied military pilots across both the European and Pacific theaters reported glowing orbs, fireballs, and discs pacing their aircraft across the final years of World War II — matching speed and direction with apparent intelligent control, showing no hostility, disappearing abruptly, and failing to register on radar in most encounters. The German-weapon hypothesis was eliminated when German and Japanese pilots reported identical sightings — both sides thought they were seeing the other's technology.",
     "SHAEF issued a formal press release December 13, 1944; AP and Time magazine both ran national coverage in January 1945. The Army Air Command dispatched investigators whose findings were never published and reportedly lost after the war — a documented institutional gap, not an inference.",
-    "PURSUE Release 01 (May 8, 2026) included the original 1944 SHAEF documents on foo fighters, making this one of the very few pre-1947 UAP cases with a now-publicly-accessible Tier 1 primary source."
+    "##PURSUE## Release 01 (May 8, 2026) included the original 1944 SHAEF documents on foo fighters, making this one of the very few pre-1947 UAP cases with a now-publicly-accessible Tier 1 primary source."
   ],
   sources:["SHAEF foo fighter documents — PURSUE Release 01, war.gov/ufo/","415th Night Fighter Squadron war diaries (Maxwell AFB AFHRA)","New York Times, January 2, 1945 (AP wire)","Robertson Panel report, 1953 (CIA, via FOIA/Black Vault)"]
 },
@@ -196,8 +219,8 @@ const CASES = [
   score:{W:1,G:1,D:2,I:2,E:1}, total:7,
   layman:"A retired security policeman says he and his partner were paralyzed by beings at a missile silo, with hours unaccounted for. AARO has confirmed interviewing people matching his exact profile — but hasn't named him, and the case sits right next to an already-exposed hoax from the same base and year.",
   body:[
-    "Retired USAF Staff Sergeant Mario Woods claims a close encounter while responding to a security alarm at the \"November 5\" missile silo with partner Michael Johnson. Account: strange light preceding the alarm, encounter with a large spherical craft, both men paralyzed by beings using a beam/\"wand,\" an unaccounted multi-hour time gap. Woods states he was later interviewed by AARO (self-reported, not independently confirmed).",
-    "AARO's Historical Record Report Volume 1 confirms interviews with five former USAF ICBM security personnel from Malmstrom, Ellsworth, Vandenberg, and Minot (1966–1977) — Woods fits this profile exactly, though AARO does not name interviewees. Findings deferred to the still-unreleased Volume II."
+    "Retired USAF Staff Sergeant ##Mario Woods## claims a close encounter while responding to a security alarm at the \"November 5\" missile silo with partner Michael Johnson. Account: strange light preceding the alarm, encounter with a large spherical craft, both men paralyzed by beings using a beam/\"wand,\" an unaccounted multi-hour time gap. Woods states he was later interviewed by ##AARO## (self-reported, not independently confirmed).",
+    "##AARO##'s Historical Record Report Volume 1 confirms interviews with five former USAF ICBM security personnel from Malmstrom, Ellsworth, Vandenberg, and Minot (1966–1977) — Woods fits this profile exactly, though AARO does not name interviewees. Findings deferred to the still-unreleased Volume II."
   ],
   flag:"Adjacent hoax — do not conflate: a separate, already-exposed hoax story (\"1977 Ellsworth AFB UFO incident,\" site \"L-9\") was debunked by MUFON's Bob Pratt in 1984 and attributed to a Richard Doty (AFOSI) disinformation operation — Doty was stationed at Ellsworth the same year as Woods' account. Different site, different details. Flagged because same-base/same-year/known-disinfo-pattern warrants elevated scrutiny of any Ellsworth-1977 claim generally, not because it implicates Woods specifically.",
   sources:["AARO Historical Record Report Volume II (unreleased)","Woods' claimed AARO interview — no independent confirmation found","Full tracker: 2026-07-15_UAP_MarioWoodsEllsworth_Tracker_v1"]
@@ -209,8 +232,8 @@ const CASES = [
   score:{W:2,G:1,D:1,I:5,E:1}, total:10,
   layman:"All ten missiles at a flight complex really did shut down at once — that part is documented Air Force history. Whether a UFO caused it depends entirely on a witness whose own presence at the scene that night is independently disputed.",
   body:[
-    "All ten Minuteman missiles of Echo Flight shut down nearly simultaneously with \"No-Go\" indications, confirmed in the 341st Strategic Missile Wing's own command history — a real, documented event. Retired Lt. Robert Salas went public in 1996 claiming he was on duty in the capsule, that guards reported a glowing red object over the front gate, and the missiles went offline minutes later.",
-    "Three-way conflict, not two: (1) the shutdown itself is real and undisputed; (2) independent researcher James Carlson — son of Echo Flight's actual on-duty commander — has produced documentation, corroborated by his father, arguing Salas was not on duty that night; (3) a June 2025 WSJ report citing a classified EMP-weapons-test explanation is itself disputed by conflicting technical characterizations in secondary reporting."
+    "All ten Minuteman missiles of Echo Flight shut down nearly simultaneously with \"No-Go\" indications, confirmed in the 341st Strategic Missile Wing's own command history — a real, documented event. Retired Lt. ##Robert Salas## went public in 1996 claiming he was on duty in the capsule, that guards reported a glowing red object over the front gate, and the missiles went offline minutes later.",
+    "Three-way conflict, not two: (1) the shutdown itself is real and undisputed; (2) independent researcher ##James Carlson## — son of Echo Flight's actual on-duty commander — has produced documentation, corroborated by his father, arguing Salas was not on duty that night; (3) a June 2025 WSJ report citing a classified EMP-weapons-test explanation is itself disputed by conflicting technical characterizations in secondary reporting."
   ],
   flag:"Do not resolve this cleanly. The 2025 EMP explanation may resolve the real shutdown while having nothing to do with what Salas personally experienced. Conversely, the shutdown being real does not validate Salas's account — these are separate claims with separate, conflicting evidence.",
   sources:["341st Strategic Missile Wing command history","2001 FOIA-released Air Force documents","James Carlson's Echo Flight duty-roster research","AARO Historical Record Report Volume II (unreleased)"]
@@ -222,7 +245,7 @@ const CASES = [
   score:{W:3,G:1,D:1,I:4,E:3}, total:12,
   layman:"Three witnesses watched a flame-belching diamond craft escorted by helicopters, then developed radiation-sickness-like symptoms. It's one of the only UFO cases to ever produce a real federal lawsuit — dismissed only because ownership of the object couldn't be proven.",
   body:[
-    "Betty Cash, Vickie Landrum, and 7-year-old Colby were driving home from bingo when they encountered a diamond-shaped object hovering at treetop level, expelling flame and heat, reportedly escorted by twin-rotor military helicopters. All three developed acute symptoms within hours; Betty Cash required extended hospitalization for burns and hair loss. The witnesses sued under the Federal Tort Claims Act (Civil Action H-84-348) — dismissed in 1986 not because nothing happened, but because government ownership of the object couldn't be proven.",
+    "##Betty Cash##, Vickie Landrum, and 7-year-old Colby were driving home from bingo when they encountered a diamond-shaped object hovering at treetop level, expelling flame and heat, reportedly escorted by twin-rotor military helicopters. All three developed acute symptoms within hours; Betty Cash required extended hospitalization for burns and hair loss. The witnesses sued under the Federal Tort Claims Act (Civil Action H-84-348) — dismissed in 1986 not because nothing happened, but because government ownership of the object couldn't be proven.",
     "Nuclear radiologist Brad Sparks determined the injuries were consistent with radiation exposure but specifically NOT ionizing radiation — the causal mechanism remains genuinely unresolved, not confirmed. Structural weak point: if the object was powerful enough to injure distant witnesses, escorting helicopter crews should logically have fared as badly or worse — no account describes injured crew."
   ],
   flag:"The \"road was mysteriously repaved within days to destroy evidence\" version does NOT hold up — the road was in poor condition beforehand and was repaved over a year later, in 1982, as ordinary maintenance. A real, dramatic detail that dissolves on primary-source check, sitting right next to the genuinely real elements (the court case, the medical injuries) in the same story.",
@@ -235,7 +258,7 @@ const CASES = [
   score:{W:1,G:1,D:1,I:4,E:4}, total:11,
   layman:"A county worker photographed a hovering disc on his work Polaroid. Military intelligence privately concluded he wasn't hoaxing it — then men falsely claiming to be from NORAD showed up at his door and walked off with the original photos for good.",
   body:[
-    "Rex Heflin, an Orange County highway inspector, photographed a hat-shaped object with the Polaroid he normally used to document highway obstructions — three photos of the object plus a fourth of the smoke ring it left behind. His vehicle radio cut out during the sighting and worked normally afterward, a corroborated detail. Marine Corps Intelligence and USAF officers who came to copy the photos concluded Heflin did not appear to be hoaxing. Blue Book nonetheless issued a hoax finding based on tossing a vapor-pan lid into the air and photographing it — a claim countered by photogrammetric analysis showing Heflin's camera was held steady throughout, inconsistent with someone tossing an object into frame.",
+    "##Rex Heflin##, an Orange County highway inspector, photographed a hat-shaped object with the Polaroid he normally used to document highway obstructions — three photos of the object plus a fourth of the smoke ring it left behind. His vehicle radio cut out during the sighting and worked normally afterward, a corroborated detail. Marine Corps Intelligence and USAF officers who came to copy the photos concluded Heflin did not appear to be hoaxing. Blue Book nonetheless issued a hoax finding based on tossing a vapor-pan lid into the air and photographing it — a claim countered by photogrammetric analysis showing Heflin's camera was held steady throughout, inconsistent with someone tossing an object into frame.",
     "About a month later, two men claiming to represent NORAD borrowed the three original object photos and never returned them. NORAD and the Air Force later denied any such investigator was ever sent — an \"impersonating an agency to seize evidence\" pattern that is itself now a documented anomaly, independent of what the object was."
   ],
   sources:["1968 Condon Report — full case file","NICAP Los Angeles Subcommittee investigation (Idabel Epperson)","Robert Nathan's JPL photo-enhancement analysis","Air Force's own official letter warning about UFO-evidence impersonators"]
@@ -249,7 +272,7 @@ const CASES = [
   body:[
     "Residents of Colares and roughly thirty surrounding villages reported low-altitude luminous objects nicknamed \"chupa-chupa,\" with narrow beams striking people at close range, leaving burns and puncture-like marks. A local physician, Dr. Wellaide Cecim Carvalho, documented the lesion pattern on record. Public panic escalated to night vigils and bonfires; the mayor requested Air Force help. The Brazilian Air Force deployed a field team under Captain Uyrangê Hollanda Lima — Operação Prato — interviewing hundreds of witnesses. Investigators themselves reported witnessing the phenomena multiple times and photographed lights over Marajó Bay; roughly 110-plus photos were later shown to independent ufologists."
   ],
-  flag:"Real Tier 1 conflict, not resolved: Brazil's official position was \"no unusual phenomena found.\" But the U.S. DIA's AAWSAP program later stood up a dedicated \"Project Colares/Brazil\" workstream, folding the original files into its CAPELLA data warehouse — coordinated by Jacques Vallée, already flagged elsewhere in this project as a stacked-recognition risk figure. A U.S. intelligence program treating this case as serious enough for its own dedicated workstream, years after Brazil's own \"nothing unusual\" position, is a genuine institutional-record conflict, not something to resolve by picking the convenient side. Death claims attached to this case trace overwhelmingly to Vallée alone and are held at R3 pending independent corroboration.",
+  flag:"Real Tier 1 conflict, not resolved: Brazil's official position was \"no unusual phenomena found.\" But the U.S. DIA's ##AAWSAP## program later stood up a dedicated \"Project Colares/Brazil\" workstream, folding the original files into its CAPELLA data warehouse — coordinated by ##Jacques Vallée##, already flagged elsewhere in this project as a stacked-recognition risk figure. A U.S. intelligence program treating this case as serious enough for its own dedicated workstream, years after Brazil's own \"nothing unusual\" position, is a genuine institutional-record conflict, not something to resolve by picking the convenient side. Death claims attached to this case trace overwhelmingly to Vallée alone and are held at R3 pending independent corroboration.",
   sources:["Brazilian Air Force Operação Prato official files (Brazilian National Archive)","Dr. Wellaide Cecim Carvalho's original patient documentation","AAWSAP/BAASS July 2009 Ten Month Report — \"Project Colares/Brazil\"","Bob Pratt's field files"]
 },
 {
@@ -278,7 +301,7 @@ const CASES = [
   type:"Research Lead", status:"lead", tierLabel:"R3 — LEAD ONLY",
   score:null, total:null,
   layman:"An unnamed photographer's image, often assumed connected to Westall — but that connection is interpretive, not documented.",
-  body:["Photographer unnamed. \"Widely considered by researchers\" is not a source tier. The claim that this is \"part of the exact same aerial event\" as Westall is interpretive, not documented — needs its own sourcing pass before that link is treated as real."],
+  body:["Photographer unnamed. \"Widely considered by researchers\" is not a source tier. The claim that this is \"part of the exact same aerial event\" as ##Westall## is interpretive, not documented — needs its own sourcing pass before that link is treated as real."],
   sources:["Not yet primary-sourced"]
 },
 {
@@ -288,12 +311,105 @@ const CASES = [
   score:null, total:null,
   layman:"The famous 'verified by radar' framing doesn't hold up cleanly — three separate threads (a visual close encounter, a disputed video, and testimony-based radar numbers) get conflated in popular retellings.",
   body:[
-    "Three separate threads get conflated in popular coverage: Fravor's \"it accelerated away\" moment (testimony only, no recording instrument running); the FLIR1 video (Mick West's disputed camera-tracking-artifact explanation); and the radar-based acceleration numbers, which trace to radar operator Kevin Day's testimony run through a 2019 peer-reviewed paper — real, but built on reconstructed testimony, not raw declassified radar tape independently reprocessed.",
+    "Three separate threads get conflated in popular coverage: Fravor's \"it accelerated away\" moment (testimony only, no recording instrument running); the FLIR1 video (##Mick West##'s disputed camera-tracking-artifact explanation); and the radar-based acceleration numbers, which trace to radar operator ##Kevin Day##'s testimony run through a 2019 peer-reviewed paper — real, but built on reconstructed testimony, not raw declassified radar tape independently reprocessed.",
     "What would close this gap: time-synchronized raw export of SPY-1/E-2 radar, ATFLIR, and aircraft INS/GPS with metadata; independent range confirmation rather than inferring speed from on-screen movement; uncompressed engineering-grade video. None of this has been released. AARO's 2024 Historical Record Report explicitly does not adjudicate Nimitz specifically."
   ],
   sources:["Knuth, Powell, Reali — Estimating Flight Characteristics of Anomalous UAVs (Entropy, 2019)","AARO Historical Record Report Volume I (2024)","Full entry: Classic Cases Encyclopedia v8, Lead C"]
 }
 ];
+
+// ── Glossary — recurring names/topics tagged inline in synopsis text with ##Term## ──────────
+// "appearsIn" is auto-computed at render time by scanning CASES for the tag, so this list never
+// needs to be kept manually in sync with which cards actually mention a term.
+const GLOSSARY = {
+  "J. Allen Hynek": {
+    kind: "Figure",
+    blurb: "Project Blue Book's scientific consultant. Issued the widely-mocked \"swamp gas\" call at Michigan under apparent institutional pressure, was visibly uncomfortable with Blue Book's \"Venus\" call at Portage County, and personally investigated Socorro, calling it one of the most credible cases he encountered. His public repudiation of his own early dismissals is on record — a documented shift in position, not just a consistent stance."
+  },
+  "Blue Book": {
+    kind: "Institution",
+    blurb: "Project Blue Book — the Air Force's official UFO investigation program, 1952–1969. Repeatedly issued explanations (swamp gas, Venus, a tossed vapor-pan lid) that its own field investigators or outside analysis contradicted. Its handling of Michigan and Portage County directly triggered the congressional pressure that led to the Condon Committee and Blue Book's own shutdown."
+  },
+  "Condon Committee": {
+    kind: "Institution",
+    blurb: "The congressionally-pressured independent scientific review triggered directly by the Michigan and Portage County cases' public fallout. Its report effectively ended Project Blue Book in 1969."
+  },
+  "Foo Fighters": {
+    kind: "Case — Full Entry",
+    blurb: "WWII combat pilots, both Allied and Axis, independently reporting glowing orbs pacing their aircraft — the earliest strong evidence of the same \"pacing/mirroring\" behavioral signature seen decades later at Portage County. Highest raw score (21/25) of any full entry in this encyclopedia.",
+    jump: "foofighters"
+  },
+  "PURSUE": {
+    kind: "Program",
+    blurb: "war.gov/ufo — the government's UAP document declassification portal. Its Release 01 (May 8, 2026) included the original 1944 SHAEF documents on foo fighters, making that WWII case one of the very few pre-1947 UAP entries with a now-public Tier 1 primary source."
+  },
+  "AARO": {
+    kind: "Institution",
+    blurb: "All-domain Anomaly Resolution Office — DoD's current UAP investigation body. Its Historical Record Report Volume I confirmed interviewing former ICBM security personnel matching the exact profile of the Mario Woods/Ellsworth claim, without naming interviewees. Findings on that category are deferred to the still-unreleased Volume II."
+  },
+  "Mario Woods": {
+    kind: "Figure",
+    blurb: "Retired USAF security policeman whose paralysis/missing-time account at Ellsworth AFB sits right next to an already-exposed 1984 hoax from the same base and same year — a real, unresolved case flagged for elevated scrutiny because of that proximity, not because Woods himself has been discredited."
+  },
+  "Robert Salas": {
+    kind: "Figure",
+    blurb: "Retired Lt. whose 1996 public account anchors the Malmstrom Echo Flight case — claims he was on duty in the capsule when guards reported a glowing object and the missiles shut down. His actual presence on duty that night is independently disputed by James Carlson's research."
+  },
+  "James Carlson": {
+    kind: "Figure",
+    blurb: "Independent researcher — son of Echo Flight's actual on-duty commander that night. His documentation, corroborated by his father, argues Robert Salas was not present for the incident he's publicly known for describing."
+  },
+  "Betty Cash": {
+    kind: "Figure",
+    blurb: "Primary witness in the Cash-Landrum case — hospitalized for burns and hair loss after the 1980 sighting. One of the only UFO witnesses to ever pursue a real federal lawsuit over an encounter (dismissed only on the government-ownership question, not on whether something happened)."
+  },
+  "Rex Heflin": {
+    kind: "Case — Full Entry",
+    blurb: "Orange County highway inspector whose 1965 Polaroid photos of a hovering object were quietly taken by men falsely claiming NORAD affiliation, and never returned — a documented impersonation-to-seize-evidence pattern independent of what the object actually was.",
+    jump: "heflin-1965"
+  },
+  "Westall": {
+    kind: "Case — Candidate",
+    blurb: "200+ witness mass sighting at a Melbourne school, April 6, 1966 — same global wave window as Michigan and Beverly. Not yet formally entered as a full case; pending a dedicated sourcing session.",
+    jump: "westall-1966"
+  },
+  "AAWSAP": {
+    kind: "Program",
+    blurb: "DIA-funded UAP research program (the same lineage behind the Nimitz-era DIRDs) that later built a dedicated \"Project Colares/Brazil\" data workstream around Operação Prato — years after Brazil's own official \"nothing unusual\" finding. A real, unresolved institutional conflict."
+  },
+  "Jacques Vallée": {
+    kind: "Figure",
+    blurb: "Coordinated AAWSAP's CAPELLA data-warehouse effort that folded in the Operação Prato materials. Already flagged elsewhere in this project as a stacked-recognition risk — a figure whose epistemological posture closely mirrors this project's own, which raises the bar for double-checking rather than lowering it."
+  },
+  "Mick West": {
+    kind: "Figure",
+    blurb: "Prominent UAP skeptic. His disputed explanation for the Nimitz FLIR1 video — that the apparent hypersonic motion is a camera-tracking-loss artifact, not real object movement — is a genuinely live, unresolved debate, not a settled debunk."
+  },
+  "Kevin Day": {
+    kind: "Figure",
+    blurb: "Former USS Princeton radar operator whose testimony about what the SPY-1 system showed is the actual source behind the famous Nimitz acceleration numbers — those figures are testimony-based estimates run through a peer-reviewed paper, not a directly verified raw radar readout."
+  }
+};
+
+// pre-compute which case IDs mention each glossary term, for the popup's "also appears in" line
+(function computeAppearances(){
+  for (const key in GLOSSARY) {
+    const hits = [];
+    const tag = "##" + key + "##";
+    CASES.forEach(c => {
+      const hay = c.body.join(" ") + " " + (c.flag || "");
+      if (hay.includes(tag)) hits.push(c.id);
+    });
+    GLOSSARY[key].appearsIn = hits;
+  }
+})();
+
+function tagTerms(text) {
+  return text.replace(/##(.+?)##/g, (m, term) => {
+    if (!GLOSSARY[term]) return term;
+    return `<span class="gterm" data-term="${term}">${term}</span>`;
+  });
+}
 
 const TIER_CLASS = {active:"tier-active", encyclopedia:"tier-encyclopedia", lead:"tier-lead"};
 const FILTERS = [
@@ -366,9 +482,9 @@ function openReader(id){
     ${scoreHtml}
     <div class="r-fold">
       <div class="r-fold-label">Summary</div>
-      ${c.body.map(p=>`<p>${p}</p>`).join("")}
+      ${c.body.map(p=>`<p>${tagTerms(p)}</p>`).join("")}
     </div>
-    ${c.flag ? `<div class="flag-box"><b>Flag</b>${c.flag}</div>` : ''}
+    ${c.flag ? `<div class="flag-box"><b>Flag</b>${tagTerms(c.flag)}</div>` : ''}
     <div class="r-fold">
       <div class="r-fold-label">Primary Source Targets</div>
       <ul class="source-list">${c.sources.map(s=>`<li>${s}</li>`).join("")}</ul>
@@ -376,13 +492,78 @@ function openReader(id){
   `;
   reader.classList.add("on");
   document.getElementById("backdrop").classList.add("on");
+  closeGlossary();
 }
 function closeReader(){
   document.getElementById("reader").classList.remove("on");
   document.getElementById("backdrop").classList.remove("on");
+  closeGlossary();
 }
 document.getElementById("backdrop").addEventListener("click", closeReader);
 document.getElementById("searchBox").addEventListener("input", e=>{ query = e.target.value; render(); });
+
+// ── Glossary popup logic ──────────────────────────────────────────────
+const gpopup = document.getElementById("gpopup");
+let activeTermEl = null;
+
+function closeGlossary(){
+  gpopup.classList.remove("on");
+  if (activeTermEl) activeTermEl.classList.remove("active");
+  activeTermEl = null;
+}
+
+function showGlossary(el, term){
+  const entry = GLOSSARY[term];
+  if (!entry) return;
+  if (activeTermEl) activeTermEl.classList.remove("active");
+  activeTermEl = el;
+  el.classList.add("active");
+
+  const appearsText = entry.appearsIn.length
+    ? entry.appearsIn.map(id => {
+        const c = CASES.find(x => x.id === id);
+        return c ? c.title : id;
+      }).join(", ")
+    : "this entry only";
+
+  gpopup.innerHTML = `
+    <div class="gpopup-kind">${entry.kind}</div>
+    <div class="gpopup-title">${term}</div>
+    <div>${entry.blurb}</div>
+    <div class="gpopup-appears"><b>Also appears in:</b> ${appearsText}</div>
+    ${entry.jump ? `<div class="gpopup-jump" onclick="closeGlossary();openReader('${entry.jump}')">Open full entry →</div>` : ''}
+  `;
+
+  const rect = el.getBoundingClientRect();
+  const popW = 320;
+  let left = rect.left;
+  if (left + popW > window.innerWidth - 16) left = window.innerWidth - popW - 16;
+  if (left < 16) left = 16;
+  let top = rect.bottom + 8;
+  if (top + 200 > window.innerHeight) top = rect.top - 8;
+
+  gpopup.style.left = left + "px";
+  gpopup.style.top = top + "px";
+  gpopup.classList.add("on");
+}
+
+// event delegation: works for both the card grid (not currently tagged) and the reader panel
+document.addEventListener("click", e => {
+  const term = e.target.closest(".gterm");
+  if (term) {
+    e.stopPropagation();
+    if (activeTermEl === term && gpopup.classList.contains("on")) { closeGlossary(); return; }
+    showGlossary(term, term.dataset.term);
+    return;
+  }
+  if (!e.target.closest(".gpopup")) closeGlossary();
+});
+document.addEventListener("mouseover", e => {
+  const term = e.target.closest(".gterm");
+  if (term && window.matchMedia("(hover: hover)").matches) {
+    showGlossary(term, term.dataset.term);
+  }
+});
 
 renderFilters();
 render();
