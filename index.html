@@ -44,6 +44,7 @@ h1{font-family:var(--font-display);font-weight:400;font-size:clamp(28px,5vw,40px
 
 .case-card{background:var(--s0);border:1px solid var(--line);border-radius:2px;padding:16px 18px 14px;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,0.35);transition:transform .12s ease, border-color .12s ease;}
 .case-card:hover{transform:translateY(-2px);border-color:var(--copper);}
+.case-card.open{border-color:var(--copper);box-shadow:3px 3px 0 rgba(0,0,0,0.35), 0 0 0 2px var(--copper-dim);}
 .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;}
 .card-title{font-family:var(--font-display);font-weight:400;font-size:16px;color:var(--paper);line-height:1.3;}
 .card-meta{font-family:var(--font-mono);font-size:11px;color:var(--text-dim-warm);margin-bottom:8px;}
@@ -421,6 +422,7 @@ const FILTERS = [
 
 let activeFilter = "all";
 let query = "";
+let openId = null; // currently-expanded card, null when reader is closed — drives tap-to-toggle
 
 function render(){
   const grid = document.getElementById("grid");
@@ -437,7 +439,7 @@ function render(){
     return;
   }
   grid.innerHTML = filtered.map(c=>`
-    <div class="case-card" onclick="openReader('${c.id}')">
+    <div class="case-card${c.id===openId?' open':''}" data-id="${c.id}" onclick="openReader('${c.id}')">
       <div class="card-top">
         <div class="card-title">${c.num} — ${c.title}</div>
         <span class="tier-badge ${TIER_CLASS[c.status]}">${c.status==='lead'?'LEAD':c.status==='active'?'ACTIVE':'ENCYC'}</span>
@@ -446,7 +448,7 @@ function render(){
       <div class="card-summary">${c.layman}</div>
       <div class="card-foot">
         <span class="card-score">${c.total!==null ? 'Score <b>'+c.total+'/25</b>' : c.tierLabel}</span>
-        <span class="card-go">OPEN →</span>
+        <span class="card-go">${c.id===openId?'CLOSE ✕':'OPEN →'}</span>
       </div>
     </div>
   `).join("");
@@ -459,8 +461,11 @@ function renderFilters(){
 function setFilter(key){ activeFilter = key; renderFilters(); render(); }
 
 function openReader(id){
+  if (id === openId) { closeReader(); return; } // same card tapped again — toggle closed
   const c = CASES.find(x=>x.id===id);
   if(!c) return;
+  openId = id;
+  render(); // re-render grid so the tapped card shows its "open" highlight + CLOSE label
   const reader = document.getElementById("reader");
   const scoreHtml = c.score ? `
     <div class="score-row">
@@ -498,6 +503,8 @@ function closeReader(){
   document.getElementById("reader").classList.remove("on");
   document.getElementById("backdrop").classList.remove("on");
   closeGlossary();
+  openId = null;
+  render(); // clear the "open" highlight + CLOSE label off whichever card was expanded
 }
 document.getElementById("backdrop").addEventListener("click", closeReader);
 document.getElementById("searchBox").addEventListener("input", e=>{ query = e.target.value; render(); });
