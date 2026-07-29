@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UAP Classic Cases Encyclopedia</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap');
+
+:root{
+  --void:#14181d; --paper:#ece3d0; --ink:#2a241c; --ink-soft:#4a4030;
+  --copper:#b8703f; --red:#b02a2a; --teal:#3e6b63; --teal-bright:#5dcaa5;
+  --paper-dim:#d8cfb8; --text-dim-warm:#948b77;
+  --copper-dim:rgba(184,112,63,0.16); --red-dim:rgba(176,42,42,0.14); --teal-dim:rgba(62,107,99,0.18);
+  --s0:#1a1e24; --s1:#20252c; --line:#33393f; --line2:#3d434a;
+  --font-display:'Special Elite', monospace;
+  --font-mono:'Courier Prime', monospace;
+  --font-serif:'Source Serif 4', serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{background:var(--void);color:var(--paper);font-family:var(--font-mono);font-size:14px;line-height:1.6;min-height:100vh;}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px 70px;}
+
+header{padding:36px 20px 24px;max-width:1100px;margin:0 auto;}
+.eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-bright);margin-bottom:12px;}
+h1{font-family:var(--font-display);font-weight:400;font-size:clamp(28px,5vw,40px);color:var(--paper);line-height:1.1;}
+.thesis{max-width:70ch;color:var(--paper-dim);font-family:var(--font-serif);font-size:15px;line-height:1.65;margin-top:14px;}
+.thesis b{color:var(--paper);font-weight:600;}
+
+.controls{padding:8px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;}
+.search-box{flex:1;min-width:200px;background:var(--s0);border:1px solid var(--line);color:var(--paper);font-family:var(--font-mono);font-size:13px;padding:11px 14px;border-radius:2px;outline:none;}
+.search-box:focus{border-color:var(--teal);}
+.search-box::placeholder{color:var(--text-dim-warm);}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;}
+.filter-chip{font-family:var(--font-mono);font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--text-dim-warm);background:var(--s0);border:1px solid var(--line);padding:9px 13px;border-radius:20px;cursor:pointer;min-height:38px;display:flex;align-items:center;}
+.filter-chip:hover{border-color:var(--copper);color:var(--paper);}
+.filter-chip.active{background:var(--copper-dim);border-color:var(--copper);color:var(--copper);}
+
+.count-line{font-family:var(--font-mono);font-size:11px;color:var(--text-dim-warm);letter-spacing:.05em;text-transform:uppercase;margin:20px 4px 14px;}
+
+.grid{display:grid;grid-template-columns:1fr;gap:14px;}
+@media (min-width:720px){ .grid{grid-template-columns:1fr 1fr;} }
+
+.case-card{background:var(--s0);border:1px solid var(--line);border-radius:2px;padding:16px 18px 14px;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,0.35);transition:transform .12s ease, border-color .12s ease;}
+.case-card:hover{transform:translateY(-2px);border-color:var(--copper);}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;}
+.card-title{font-family:var(--font-display);font-weight:400;font-size:16px;color:var(--paper);line-height:1.3;}
+.card-meta{font-family:var(--font-mono);font-size:11px;color:var(--text-dim-warm);margin-bottom:8px;}
+.tier-badge{font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:.06em;padding:3px 9px;border-radius:2px;flex-shrink:0;white-space:nowrap;text-transform:uppercase;}
+.tier-active{background:var(--copper-dim);color:var(--copper);}
+.tier-encyclopedia{background:var(--teal-dim);color:var(--teal-bright);}
+.tier-lead{background:rgba(148,139,119,0.16);color:var(--text-dim-warm);}
+.card-summary{font-family:var(--font-mono);font-size:12.5px;color:var(--paper-dim);line-height:1.55;margin-bottom:10px;}
+.card-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--line);padding-top:9px;}
+.card-score{font-family:var(--font-mono);font-size:11px;color:var(--text-dim-warm);}
+.card-score b{color:var(--paper);}
+.card-go{font-family:var(--font-mono);font-size:11px;color:var(--copper);font-weight:700;}
+
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-dim-warm);font-family:var(--font-mono);font-size:13px;}
+
+/* reader */
+.backdrop{position:fixed;inset:0;background:rgba(20,24,29,.6);opacity:0;pointer-events:none;transition:opacity .2s;z-index:90;}
+.backdrop.on{opacity:1;pointer-events:auto;}
+.reader{position:fixed;top:0;right:0;height:100%;width:min(560px,94vw);background:var(--s0);border-left:1px solid var(--line2);box-shadow:-4px 0 0 rgba(0,0,0,0.3);z-index:100;
+  transform:translateX(100%);transition:transform .28s ease;overflow-y:auto;padding:22px 24px 70px;}
+.reader.on{transform:translateX(0);}
+.reader-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.close-btn{background:var(--s1);border:1px solid var(--line);color:var(--text-dim-warm);font-family:var(--font-mono);font-size:12px;padding:11px 16px;border-radius:2px;cursor:pointer;min-height:44px;}
+.close-btn:hover{color:var(--paper);border-color:var(--line2);}
+.r-type{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-bright);margin-bottom:8px;}
+.r-title{font-family:var(--font-display);font-weight:400;font-size:24px;color:var(--paper);line-height:1.25;margin-bottom:12px;}
+.r-meta{font-family:var(--font-mono);font-size:12.5px;color:var(--text-dim-warm);margin-bottom:14px;line-height:1.7;}
+.r-meta b{color:var(--paper);}
+.score-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.score-item{background:var(--s1);border:1px solid var(--line);border-radius:2px;padding:6px 10px;font-family:var(--font-mono);font-size:11px;color:var(--paper-dim);}
+.score-item b{color:var(--copper);}
+.r-fold{margin-top:18px;}
+.r-fold-label{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim-warm);margin-bottom:8px;}
+.r-fold p{font-family:var(--font-serif);font-size:15.5px;color:var(--paper);line-height:1.7;margin-bottom:1em;}
+.r-fold p:last-child{margin-bottom:0;}
+.flag-box{background:var(--red-dim);border-left:3px solid var(--red);border-radius:2px;padding:12px 14px;margin-top:14px;font-family:var(--font-serif);font-size:14.5px;color:var(--paper);line-height:1.6;}
+.flag-box b{font-family:var(--font-mono);color:var(--red);font-size:10px;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:6px;}
+.source-list{margin-top:8px;padding-left:0;list-style:none;}
+.source-list li{font-family:var(--font-mono);font-size:12px;color:var(--paper-dim);padding:7px 0;border-bottom:1px dashed var(--line);}
+.source-list li:last-child{border-bottom:none;}
+
+footer{border-top:1px solid var(--line);margin-top:44px;padding:22px 0 6px;font-family:var(--font-mono);font-size:10.5px;color:var(--text-dim-warm);line-height:1.7;}
+footer code{color:var(--copper);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">SOFTL // UAP-NHI Division</div>
+  <h1>Classic Cases Encyclopedia</h1>
+  <p class="thesis"><b>Purpose:</b> a standardized historical record of significant UAP cases. Every entry is scored on five axes (Witnesses, Geographic footprint, Duration, Institutional response, Physical Evidence) and is a research frame, not a conclusion. Tap any card to open the full write-up, falsifiability notes, and primary source targets.</p>
+  <div class="controls">
+    <input class="search-box" id="searchBox" type="text" placeholder="Search cases, leads, locations…">
+  </div>
+  <div class="filter-row" id="filterRow"></div>
+</header>
+
+<div class="wrap">
+  <div class="count-line" id="countLine"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<footer class="wrap">
+  Source of record: individual SOFTL living documents (Classic Cases Encyclopedia v9, UAP/NHI Division threads). This app is a read/navigate layer and doesn't sync live — to add or edit content, update <code>CASES</code> in this file's script and the corresponding Drive document.
+</footer>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="reader" id="reader"></div>
+
+<script>
+const CASES = [
+{
+  id:"michigan-1966", num:"001", title:"Michigan Flap", full:"Michigan Flap (1966)",
+  date:"March 14–28, 1966", location:"Washtenaw County / Hillsdale County, Michigan, USA",
+  type:"Mass Sighting + Institutional Anomaly", status:"active", tierLabel:"ACTIVE PROJECT",
+  score:{W:5,G:4,D:4,I:5,E:2}, total:20,
+  layman:"Hundreds of witnesses across two Michigan counties saw a UFO over multiple nights. Blue Book's 'swamp gas' explanation was so widely mocked it directly triggered a congressional investigation and the eventual shutdown of Blue Book itself.",
+  body:[
+    "Multi-night wave of sightings across two Michigan counties involving hundreds of civilian witnesses, multiple law enforcement officers, college dormitory residents (87 witnesses at Hillsdale), and Frank Mannor with his son as primary ground-level witnesses at Dexter. Project Blue Book dispatched J. Allen Hynek, who issued the \"swamp gas\" explanation under apparent institutional pressure — a dismissal he later publicly repudiated.",
+    "The case directly precipitated congressional demands for an independent investigation, leading to the Condon Committee and ultimately the termination of Project Blue Book in 1969. Sheriff Harvey's \"I was told to say this\" quote is on record. Selfridge AFB radar corroboration is documented in an unpublished Marler primary source (Van Horn witness — two radar returns confirmed, never entered the public record)."
+  ],
+  sources:["Ann Arbor News, March 22, 1966 (Sheriff Harvey quote, R2→R1)","Bentley Historical Library, University of Michigan","Hynek congressional testimony post-Blue Book","Blue Book files — Michigan case folder","David Marler unpublished document (Van Horn/Selfridge AFB radar)"]
+},
+{
+  id:"ohare-2006", num:"002", title:"O'Hare Airport", full:"O'Hare Airport (2006)",
+  date:"November 7, 2006", location:"Chicago O'Hare International Airport, Illinois, USA",
+  type:"Institutional Anomaly", status:"encyclopedia", tierLabel:"ENCYCLOPEDIA ONLY",
+  score:{W:2,G:1,D:1,I:4,E:1}, total:9,
+  layman:"United Airlines staff saw a disc hover at the gate, then punch a clean hole through the clouds as it left. Both the FAA and United denied it happened — until a FOIA request produced their own internal documents proving they knew.",
+  body:[
+    "United Airlines employees — ramp workers, supervisors, and at least one pilot — observed a dark, disc-shaped object hovering silently below cloud cover at Gate C17 for approximately five minutes before it accelerated upward through the cloud deck, leaving a clean circular hole. FAA initially denied any reports; United Airlines denied any reports. Both denials were later contradicted when a FOIA request by the Chicago Tribune produced communications confirming FAA awareness and an internal United Airlines report.",
+    "No radar return confirmed — but the absence is itself notable given the conditions. The event is modest in scale; the gap between stated and documented institutional response is not."
+  ],
+  sources:["FAA FOIA records (Chicago Tribune, January 2007)","Internal United Airlines incident report (via FOIA)","Named United employees on record with the Tribune"]
+},
+{
+  id:"portage-1966", num:"003", title:"Portage County Chase", full:"Portage County Police Chase (1966)",
+  date:"April 17, 1966", location:"Portage County, Ohio → Pennsylvania border (85-mile corridor)",
+  type:"Mass Sighting + Institutional Anomaly", status:"encyclopedia", tierLabel:"ENCYCLOPEDIA ONLY",
+  score:{W:3,G:4,D:3,I:4,E:3}, total:17,
+  layman:"Two sheriff's deputies chased a metallic object 85 miles across two states, joined by other departments along the way. Blue Book dismissed it as Venus — a call even their own investigator was visibly uncomfortable making.",
+  body:[
+    "Deputies Dale Spaur and Wilbur Neff responded to a reported abandoned vehicle on Route 224 at approximately 5:00 AM, encountered a bright, metallic, Saturn-shaped object hovering above power lines. The object paced their cruiser for 85 miles across Ohio and into Pennsylvania at speeds up to 103 mph before additional officers from multiple independent departments joined the pursuit. Blue Book's Quintanilla dismissed it as Venus — a documented bad-faith response. Congressional pressure from Portage County combined with Michigan to force the Condon Committee into existence.",
+    "Strongest behavioral-agency signature in the encyclopedia: the object paced vehicles, adjusted speed, and maintained distance — a movement pattern consistent with decision-making rather than fixed trajectory. Same signature as the WWII Foo Fighters, 22 years earlier.",
+    "The Close Encounters of the Third Kind police-chase scene was sourced directly from this event, and Hynek's book The UFO Experience — the primary documentation source — gave the film its title."
+  ],
+  sources:["Ravenna Record-Courier, April 18, 1966","NICAP Weitzel investigative report","Taped Quintanilla/Spaur interview (Blue Book files)","1966 Congressional hearing record"]
+},
+{
+  id:"beverly-1966", num:"004", title:"Beverly, MA School Sighting", full:"Beverly, Massachusetts School Sighting (1966)",
+  date:"April 22, 1966", location:"Beverly High School, Beverly, Massachusetts, USA",
+  type:"Mass Sighting + Physical Evidence", status:"encyclopedia", tierLabel:"ENCYCLOPEDIA ONLY",
+  score:{W:3,G:2,D:2,I:3,E:3}, total:13,
+  layman:"Three teachers and multiple responding police officers watched a massive disc hover over the school's athletic fields — and the streetlights failed while it was there, a physical effect independent of anyone's testimony.",
+  body:[
+    "Three night-school teachers at Beverly High School observed a massive, bright, disc-shaped craft hovering silently over the school. They contacted police; multiple arriving officers independently confirmed. The object hovered low over the athletic fields, caused local streetlights to fail, then accelerated away at extreme speed. Streetlight failure is the key physical effect — it elevates this above pure testimony into non-testimonial data-point territory.",
+    "Five days after Portage County; two weeks after Westall. EM/electrical interference is now flagged as a cross-case pattern variable — Beverly (streetlights fail), Heflin/Santa Ana (radio interference), Portage County (radio disruption during chase), Foo Fighters (radar failure)."
+  ],
+  sources:["Beverly Times, April 22–23, 1966","Salem Evening News, April 22–23, 1966","Beverly Police Department logs, April 22, 1966 (FOIA candidate)"]
+},
+{
+  id:"socorro-1964", num:"005", title:"Socorro, New Mexico", full:"Socorro, New Mexico (1964)",
+  date:"April 24, 1964", location:"Socorro, New Mexico, USA",
+  type:"Close Encounter + Physical Evidence", status:"encyclopedia", tierLabel:"ENCYCLOPEDIA ONLY",
+  score:{W:1,G:1,D:2,I:4,E:4}, total:12,
+  layman:"An on-duty police officer watched a landed craft with two small figures beside it. Hynek called it one of the most credible cases he ever investigated, and Blue Book — almost uniquely — listed it as genuinely unexplained rather than dismissing it.",
+  body:[
+    "Socorro Police Officer Lonnie Zamora, on duty, observed a landed egg-shaped metallic craft on legs with two small figures in white coveralls. The figures appeared startled. The craft roared, rose with a blue flame, hovered briefly, then departed silently. Zamora described a red insignia on the craft's side. Captain Richard Holder confirmed Zamora's reliability. Hynek investigated personally within days, confirmed physical traces on site, and called it one of the most credible cases he'd encountered. Blue Book listed it officially as \"unidentified\" — one of very few cases where no explanation was imposed.",
+    "Explicit sourcing gap: community retelling has produced multiple conflicting versions of the insignia symbol. The Blue Book case file is the only clean primary source for what Zamora actually reported — do not carry any specific insignia description from secondary sources."
+  ],
+  sources:["Blue Book case file — Socorro, April 1964","Captain Richard Holder's corroborating statement","Physical trace measurement documentation (Blue Book file)","Hynek's investigation notes (Center for UFO Studies, Chicago)"]
+},
+{
+  id:"foofighters", num:"PRE-001", title:"Foo Fighters, WWII", full:"Foo Fighters, WWII (1942–1945)",
+  date:"March 1942 – August 1945", location:"European Theater + Pacific Theater",
+  type:"Mass Sighting + Institutional Anomaly", status:"encyclopedia", tierLabel:"ENCYCLOPEDIA ONLY",
+  score:{W:5,G:5,D:5,I:4,E:2}, total:21,
+  layman:"Combat pilots on both sides of WWII, in two different theaters, independently reported glowing orbs pacing their aircraft — years before flying saucers existed as a cultural idea to project onto anything. Highest raw score in the entire encyclopedia.",
+  body:[
+    "Allied military pilots across both the European and Pacific theaters reported glowing orbs, fireballs, and discs pacing their aircraft across the final years of World War II — matching speed and direction with apparent intelligent control, showing no hostility, disappearing abruptly, and failing to register on radar in most encounters. The German-weapon hypothesis was eliminated when German and Japanese pilots reported identical sightings — both sides thought they were seeing the other's technology.",
+    "SHAEF issued a formal press release December 13, 1944; AP and Time magazine both ran national coverage in January 1945. The Army Air Command dispatched investigators whose findings were never published and reportedly lost after the war — a documented institutional gap, not an inference.",
+    "PURSUE Release 01 (May 8, 2026) included the original 1944 SHAEF documents on foo fighters, making this one of the very few pre-1947 UAP cases with a now-publicly-accessible Tier 1 primary source."
+  ],
+  sources:["SHAEF foo fighter documents — PURSUE Release 01, war.gov/ufo/","415th Night Fighter Squadron war diaries (Maxwell AFB AFHRA)","New York Times, January 2, 1945 (AP wire)","Robertson Panel report, 1953 (CIA, via FOIA/Black Vault)"]
+},
+{
+  id:"ellsworth-1977", num:"007", title:"Ellsworth AFB Silo Incident", full:"Ellsworth AFB \"November 5\" Silo Incident (1977)",
+  date:"November 5–6, 1977", location:"Ellsworth AFB missile field, South Dakota, USA",
+  type:"Close Encounter + Government Nexus", status:"encyclopedia", tierLabel:"ENCYCLOPEDIA ONLY — reassess on AARO Vol. II",
+  score:{W:1,G:1,D:2,I:2,E:1}, total:7,
+  layman:"A retired security policeman says he and his partner were paralyzed by beings at a missile silo, with hours unaccounted for. AARO has confirmed interviewing people matching his exact profile — but hasn't named him, and the case sits right next to an already-exposed hoax from the same base and year.",
+  body:[
+    "Retired USAF Staff Sergeant Mario Woods claims a close encounter while responding to a security alarm at the \"November 5\" missile silo with partner Michael Johnson. Account: strange light preceding the alarm, encounter with a large spherical craft, both men paralyzed by beings using a beam/\"wand,\" an unaccounted multi-hour time gap. Woods states he was later interviewed by AARO (self-reported, not independently confirmed).",
+    "AARO's Historical Record Report Volume 1 confirms interviews with five former USAF ICBM security personnel from Malmstrom, Ellsworth, Vandenberg, and Minot (1966–1977) — Woods fits this profile exactly, though AARO does not name interviewees. Findings deferred to the still-unreleased Volume II."
+  ],
+  flag:"Adjacent hoax — do not conflate: a separate, already-exposed hoax story (\"1977 Ellsworth AFB UFO incident,\" site \"L-9\") was debunked by MUFON's Bob Pratt in 1984 and attributed to a Richard Doty (AFOSI) disinformation operation — Doty was stationed at Ellsworth the same year as Woods' account. Different site, different details. Flagged because same-base/same-year/known-disinfo-pattern warrants elevated scrutiny of any Ellsworth-1977 claim generally, not because it implicates Woods specifically.",
+  sources:["AARO Historical Record Report Volume II (unreleased)","Woods' claimed AARO interview — no independent confirmation found","Full tracker: 2026-07-15_UAP_MarioWoodsEllsworth_Tracker_v1"]
+},
+{
+  id:"malmstrom-1967", num:"008", title:"Malmstrom Echo Flight", full:"Malmstrom AFB \"Echo Flight\" Incident (1967)",
+  date:"March 16, 1967", location:"Echo Flight missile complex, Malmstrom AFB, Montana, USA",
+  type:"Institutional Anomaly + Government Nexus", status:"encyclopedia", tierLabel:"ENCYCLOPEDIA ONLY — unusually tangled sourcing",
+  score:{W:2,G:1,D:1,I:5,E:1}, total:10,
+  layman:"All ten missiles at a flight complex really did shut down at once — that part is documented Air Force history. Whether a UFO caused it depends entirely on a witness whose own presence at the scene that night is independently disputed.",
+  body:[
+    "All ten Minuteman missiles of Echo Flight shut down nearly simultaneously with \"No-Go\" indications, confirmed in the 341st Strategic Missile Wing's own command history — a real, documented event. Retired Lt. Robert Salas went public in 1996 claiming he was on duty in the capsule, that guards reported a glowing red object over the front gate, and the missiles went offline minutes later.",
+    "Three-way conflict, not two: (1) the shutdown itself is real and undisputed; (2) independent researcher James Carlson — son of Echo Flight's actual on-duty commander — has produced documentation, corroborated by his father, arguing Salas was not on duty that night; (3) a June 2025 WSJ report citing a classified EMP-weapons-test explanation is itself disputed by conflicting technical characterizations in secondary reporting."
+  ],
+  flag:"Do not resolve this cleanly. The 2025 EMP explanation may resolve the real shutdown while having nothing to do with what Salas personally experienced. Conversely, the shutdown being real does not validate Salas's account — these are separate claims with separate, conflicting evidence.",
+  sources:["341st Strategic Missile Wing command history","2001 FOIA-released Air Force documents","James Carlson's Echo Flight duty-roster research","AARO Historical Record Report Volume II (unreleased)"]
+},
+{
+  id:"cashlandrum-1980", num:"009", title:"Cash-Landrum", full:"Cash-Landrum (1980)",
+  date:"December 29, 1980", location:"FM 1485, between New Caney and Huffman, Texas, USA",
+  type:"Close Encounter + Physical Evidence + Government Nexus", status:"encyclopedia", tierLabel:"ENCYCLOPEDIA ONLY",
+  score:{W:3,G:1,D:1,I:4,E:3}, total:12,
+  layman:"Three witnesses watched a flame-belching diamond craft escorted by helicopters, then developed radiation-sickness-like symptoms. It's one of the only UFO cases to ever produce a real federal lawsuit — dismissed only because ownership of the object couldn't be proven.",
+  body:[
+    "Betty Cash, Vickie Landrum, and 7-year-old Colby were driving home from bingo when they encountered a diamond-shaped object hovering at treetop level, expelling flame and heat, reportedly escorted by twin-rotor military helicopters. All three developed acute symptoms within hours; Betty Cash required extended hospitalization for burns and hair loss. The witnesses sued under the Federal Tort Claims Act (Civil Action H-84-348) — dismissed in 1986 not because nothing happened, but because government ownership of the object couldn't be proven.",
+    "Nuclear radiologist Brad Sparks determined the injuries were consistent with radiation exposure but specifically NOT ionizing radiation — the causal mechanism remains genuinely unresolved, not confirmed. Structural weak point: if the object was powerful enough to injure distant witnesses, escorting helicopter crews should logically have fared as badly or worse — no account describes injured crew."
+  ],
+  flag:"The \"road was mysteriously repaved within days to destroy evidence\" version does NOT hold up — the road was in poor condition beforehand and was repaved over a year later, in 1982, as ordinary maintenance. A real, dramatic detail that dissolves on primary-source check, sitting right next to the genuinely real elements (the court case, the medical injuries) in the same story.",
+  sources:["Civil Action H-84-348 court record","Schuessler's original 1981 investigation notes","Brad Sparks' MUFON radiological analysis","1985 UPI wire coverage of the government's court position"]
+},
+{
+  id:"heflin-1965", num:"010", title:"Rex Heflin / Santa Ana", full:"Rex Heflin / Santa Ana Photographs (1965)",
+  date:"August 3, 1965", location:"Santa Ana (Orange County), California, USA",
+  type:"Physical Evidence + Institutional Anomaly", status:"encyclopedia", tierLabel:"ENCYCLOPEDIA ONLY",
+  score:{W:1,G:1,D:1,I:4,E:4}, total:11,
+  layman:"A county worker photographed a hovering disc on his work Polaroid. Military intelligence privately concluded he wasn't hoaxing it — then men falsely claiming to be from NORAD showed up at his door and walked off with the original photos for good.",
+  body:[
+    "Rex Heflin, an Orange County highway inspector, photographed a hat-shaped object with the Polaroid he normally used to document highway obstructions — three photos of the object plus a fourth of the smoke ring it left behind. His vehicle radio cut out during the sighting and worked normally afterward, a corroborated detail. Marine Corps Intelligence and USAF officers who came to copy the photos concluded Heflin did not appear to be hoaxing. Blue Book nonetheless issued a hoax finding based on tossing a vapor-pan lid into the air and photographing it — a claim countered by photogrammetric analysis showing Heflin's camera was held steady throughout, inconsistent with someone tossing an object into frame.",
+    "About a month later, two men claiming to represent NORAD borrowed the three original object photos and never returned them. NORAD and the Air Force later denied any such investigator was ever sent — an \"impersonating an agency to seize evidence\" pattern that is itself now a documented anomaly, independent of what the object was."
+  ],
+  sources:["1968 Condon Report — full case file","NICAP Los Angeles Subcommittee investigation (Idabel Epperson)","Robert Nathan's JPL photo-enhancement analysis","Air Force's own official letter warning about UFO-evidence impersonators"]
+},
+{
+  id:"prato-1977", num:"011", title:"Operação Prato / Colares", full:"Operação Prato / Colares \"Chupa-Chupa\" (1977–1978)",
+  date:"October 1977 – early 1978", location:"Colares Island and surrounding villages, Pará, Brazil",
+  type:"Mass Sighting + Physical Evidence + Government Nexus", status:"encyclopedia", tierLabel:"ENCYCLOPEDIA ONLY — strong Active Project candidate",
+  score:{W:5,G:3,D:3,I:5,E:3}, total:19,
+  layman:"Hundreds of villagers reported light-beam burns from hovering objects, and Brazil's Air Force ran one of the most extensive UFO investigations any government has ever conducted. Officially it found nothing — but a U.S. intelligence program later built a whole data-analysis workstream around this exact case.",
+  body:[
+    "Residents of Colares and roughly thirty surrounding villages reported low-altitude luminous objects nicknamed \"chupa-chupa,\" with narrow beams striking people at close range, leaving burns and puncture-like marks. A local physician, Dr. Wellaide Cecim Carvalho, documented the lesion pattern on record. Public panic escalated to night vigils and bonfires; the mayor requested Air Force help. The Brazilian Air Force deployed a field team under Captain Uyrangê Hollanda Lima — Operação Prato — interviewing hundreds of witnesses. Investigators themselves reported witnessing the phenomena multiple times and photographed lights over Marajó Bay; roughly 110-plus photos were later shown to independent ufologists."
+  ],
+  flag:"Real Tier 1 conflict, not resolved: Brazil's official position was \"no unusual phenomena found.\" But the U.S. DIA's AAWSAP program later stood up a dedicated \"Project Colares/Brazil\" workstream, folding the original files into its CAPELLA data warehouse — coordinated by Jacques Vallée, already flagged elsewhere in this project as a stacked-recognition risk figure. A U.S. intelligence program treating this case as serious enough for its own dedicated workstream, years after Brazil's own \"nothing unusual\" position, is a genuine institutional-record conflict, not something to resolve by picking the convenient side. Death claims attached to this case trace overwhelmingly to Vallée alone and are held at R3 pending independent corroboration.",
+  sources:["Brazilian Air Force Operação Prato official files (Brazilian National Archive)","Dr. Wellaide Cecim Carvalho's original patient documentation","AAWSAP/BAASS July 2009 Ten Month Report — \"Project Colares/Brazil\"","Bob Pratt's field files"]
+},
+{
+  id:"westall-1966", num:"006*", title:"Westall (candidate)", full:"Westall, Victoria (1966) — Candidate for Case 006",
+  date:"April 6, 1966", location:"Clayton South, Victoria, Australia",
+  type:"Mass Sighting", status:"lead", tierLabel:"NOT YET FORMALLY ENTERED",
+  score:null, total:null,
+  layman:"Over 200 students and teachers watched an object land briefly in a paddock. Scale alone would put it at or above Michigan on the witness axis — but it hasn't had a dedicated sourcing session yet.",
+  body:[
+    "200+ witnesses, object landed briefly, burn mark in grass at the landing site confirmed by witnesses who ran to the site. Scale would place it at or above Michigan on the W-axis. Candidate for Case 006 pending a dedicated sourcing session."
+  ],
+  sources:["National Archives of Australia","Public Record Office Victoria","Contemporaneous Melbourne press (The Age)"]
+},
+{
+  id:"lead-texarkana", num:"A", title:"Texarkana Multi-State Flash", full:"Research Lead — Texarkana Multi-State Flash (March 1966)",
+  date:"March 1966", location:"TX / AR / LA, USA",
+  type:"Research Lead", status:"lead", tierLabel:"R3 — LEAD ONLY",
+  score:null, total:null,
+  layman:"A referenced but unconfirmed sighting cluster from the 1966 wave — a clean binary test once someone pulls the archive.",
+  body:["Binary test: does the Texarkana Gazette's March 1966 archive have it or doesn't it. If no reports surface in that window, this drops out of the 1966 Global Wave frame entirely."],
+  sources:["Texarkana Gazette archive, March 1966 (not yet pulled)"]
+},
+{
+  id:"lead-balwyn", num:"B", title:"Balwyn Photograph", full:"Research Lead — Balwyn Photograph (April 2, 1966)",
+  date:"April 2, 1966", location:"Melbourne, Australia",
+  type:"Research Lead", status:"lead", tierLabel:"R3 — LEAD ONLY",
+  score:null, total:null,
+  layman:"An unnamed photographer's image, often assumed connected to Westall — but that connection is interpretive, not documented.",
+  body:["Photographer unnamed. \"Widely considered by researchers\" is not a source tier. The claim that this is \"part of the exact same aerial event\" as Westall is interpretive, not documented — needs its own sourcing pass before that link is treated as real."],
+  sources:["Not yet primary-sourced"]
+},
+{
+  id:"lead-nimitz", num:"C", title:"Nimitz Radar Verification Gap", full:"Research Lead — Nimitz/Tic-Tac Radar Data Verification Gap (2004)",
+  date:"November 2004", location:"Off the coast of San Diego, California, USA",
+  type:"Research Lead", status:"lead", tierLabel:"R3 — LEAD ONLY, ADDED 2026-07-27",
+  score:null, total:null,
+  layman:"The famous 'verified by radar' framing doesn't hold up cleanly — three separate threads (a visual close encounter, a disputed video, and testimony-based radar numbers) get conflated in popular retellings.",
+  body:[
+    "Three separate threads get conflated in popular coverage: Fravor's \"it accelerated away\" moment (testimony only, no recording instrument running); the FLIR1 video (Mick West's disputed camera-tracking-artifact explanation); and the radar-based acceleration numbers, which trace to radar operator Kevin Day's testimony run through a 2019 peer-reviewed paper — real, but built on reconstructed testimony, not raw declassified radar tape independently reprocessed.",
+    "What would close this gap: time-synchronized raw export of SPY-1/E-2 radar, ATFLIR, and aircraft INS/GPS with metadata; independent range confirmation rather than inferring speed from on-screen movement; uncompressed engineering-grade video. None of this has been released. AARO's 2024 Historical Record Report explicitly does not adjudicate Nimitz specifically."
+  ],
+  sources:["Knuth, Powell, Reali — Estimating Flight Characteristics of Anomalous UAVs (Entropy, 2019)","AARO Historical Record Report Volume I (2024)","Full entry: Classic Cases Encyclopedia v8, Lead C"]
+}
+];
+
+const TIER_CLASS = {active:"tier-active", encyclopedia:"tier-encyclopedia", lead:"tier-lead"};
+const FILTERS = [
+  {key:"all", label:"All Cases"},
+  {key:"active", label:"Active Project"},
+  {key:"encyclopedia", label:"Encyclopedia Only"},
+  {key:"lead", label:"Leads / Not Yet Cases"}
+];
+
+let activeFilter = "all";
+let query = "";
+
+function render(){
+  const grid = document.getElementById("grid");
+  const q = query.toLowerCase();
+  const filtered = CASES.filter(c=>{
+    const matchesFilter = activeFilter==="all" || c.status===activeFilter;
+    const hay = (c.full+" "+c.location+" "+c.type+" "+c.layman).toLowerCase();
+    const matchesQuery = q==="" || hay.includes(q);
+    return matchesFilter && matchesQuery;
+  });
+  document.getElementById("countLine").textContent = filtered.length+" of "+CASES.length+" cases shown";
+  if(filtered.length===0){
+    grid.innerHTML = '<div class="empty-state">No matches. Try clearing the search or filter.</div>';
+    return;
+  }
+  grid.innerHTML = filtered.map(c=>`
+    <div class="case-card" onclick="openReader('${c.id}')">
+      <div class="card-top">
+        <div class="card-title">${c.num} — ${c.title}</div>
+        <span class="tier-badge ${TIER_CLASS[c.status]}">${c.status==='lead'?'LEAD':c.status==='active'?'ACTIVE':'ENCYC'}</span>
+      </div>
+      <div class="card-meta">${c.date} · ${c.location}</div>
+      <div class="card-summary">${c.layman}</div>
+      <div class="card-foot">
+        <span class="card-score">${c.total!==null ? 'Score <b>'+c.total+'/25</b>' : c.tierLabel}</span>
+        <span class="card-go">OPEN →</span>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderFilters(){
+  const row = document.getElementById("filterRow");
+  row.innerHTML = FILTERS.map(f=>`<div class="filter-chip ${f.key===activeFilter?'active':''}" onclick="setFilter('${f.key}')">${f.label}</div>`).join("");
+}
+function setFilter(key){ activeFilter = key; renderFilters(); render(); }
+
+function openReader(id){
+  const c = CASES.find(x=>x.id===id);
+  if(!c) return;
+  const reader = document.getElementById("reader");
+  const scoreHtml = c.score ? `
+    <div class="score-row">
+      <div class="score-item">W <b>${c.score.W}</b></div>
+      <div class="score-item">G <b>${c.score.G}</b></div>
+      <div class="score-item">D <b>${c.score.D}</b></div>
+      <div class="score-item">I <b>${c.score.I}</b></div>
+      <div class="score-item">E <b>${c.score.E}</b></div>
+      <div class="score-item">Total <b>${c.total}/25</b></div>
+    </div>` : '';
+  reader.innerHTML = `
+    <div class="reader-top">
+      <span></span>
+      <button class="close-btn" onclick="closeReader()">Close ✕</button>
+    </div>
+    <div class="r-type">${c.type}</div>
+    <div class="r-title">${c.full}</div>
+    <div class="r-meta"><b>Date</b> ${c.date}<br><b>Location</b> ${c.location}<br><b>Status</b> ${c.tierLabel}</div>
+    ${scoreHtml}
+    <div class="r-fold">
+      <div class="r-fold-label">Summary</div>
+      ${c.body.map(p=>`<p>${p}</p>`).join("")}
+    </div>
+    ${c.flag ? `<div class="flag-box"><b>Flag</b>${c.flag}</div>` : ''}
+    <div class="r-fold">
+      <div class="r-fold-label">Primary Source Targets</div>
+      <ul class="source-list">${c.sources.map(s=>`<li>${s}</li>`).join("")}</ul>
+    </div>
+  `;
+  reader.classList.add("on");
+  document.getElementById("backdrop").classList.add("on");
+}
+function closeReader(){
+  document.getElementById("reader").classList.remove("on");
+  document.getElementById("backdrop").classList.remove("on");
+}
+document.getElementById("backdrop").addEventListener("click", closeReader);
+document.getElementById("searchBox").addEventListener("input", e=>{ query = e.target.value; render(); });
+
+renderFilters();
+render();
+</script>
+</body>
+</html>
